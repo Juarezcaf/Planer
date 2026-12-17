@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gitarren-Planer</title>
+<style>
+ :root{--bg:#f4f1ec;--fg:#222;--card:#fff;--brand:#7a4a21;--muted:#666;--line:#d9d2c7;--sec:#999;--del:#b33;--mov:#c60;--cell:#f0e4d6;--input:#fff;--blue:#1e6fd9;--green:#2a9d4a;--in:#2a9d4a;--out:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+ @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1814;--fg:#eee6dc;--card:#2a231d;--brand:#b0763f;--muted:#b3a89a;--line:#4a3f35;--sec:#5d5348;--del:#a33;--mov:#f0a050;--cell:#3b2f25;--input:#1d1814;--blue:#5aa0ff;--green:#4cc36e;--in:#4cc36e;--out:#ef6a5a;color-scheme:dark}}
+ :root[data-theme="dark"]{--bg:#1d1814;--fg:#eee6dc;--card:#2a231d;--brand:#b0763f;--muted:#b3a89a;--line:#4a3f35;--sec:#5d5348;--del:#a33;--mov:#f0a050;--cell:#3b2f25;--input:#1d1814;--blue:#5aa0ff;--green:#4cc36e;--in:#4cc36e;--out:#ef6a5a;color-scheme:dark}
+ html{scroll-padding-top:env(safe-area-inset-top,0px)}
+ body{font-family:Arial,sans-serif;margin:0;background:var(--bg);color:var(--fg)}
+ header{background:var(--brand);color:#fff;padding:10px;text-align:center;font-size:17px}
+ main{max-width:700px;margin:auto;padding:12px}
+ .card{background:var(--card);border-radius:10px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0003}
+ input,select,textarea,button{width:100%;box-sizing:border-box;margin:4px 0;border-radius:6px;border:1px solid var(--line);background:var(--input);color:var(--fg)}
+ input,select,textarea{padding:10px;font-size:16px}
+ button{padding:6px 10px;margin:3px 0;font-size:13px;background:var(--brand);color:#fff;border:none;cursor:pointer}
+ button.sec{background:var(--sec)}
+ button.del{background:var(--del)}
+ button.blue{background:var(--blue)}
+ button.grn{background:var(--green)}
+ button[style]{font-size:12px!important;padding:5px 9px!important}
+ .nav{display:flex;gap:8px;align-items:center}
+ .nav button{width:auto;padding:6px 12px}
+ .nav span{flex:1;text-align:center;font-weight:bold;font-size:14px;cursor:pointer}
+ .nav span::after{content:" ▾"}
+ #semanaMenu{max-height:260px;overflow-y:auto;margin-top:8px}
+ #semanaMenu button{background:var(--sec);margin:3px 0}
+ #semanaMenu button.on{background:var(--brand)}
+ #semanaMenu button.fer{border-left:8px solid #9b7bd6}
+ .tabs{display:flex;gap:8px;max-width:700px;margin:auto;padding:12px 12px 0;box-sizing:border-box}
+ .tabs button{flex:1;margin:0;padding:7px 8px;background:var(--sec)}
+ .tabs button.on{background:var(--brand)}
+ #aviso .card{font-size:13px}
+ .dia{font-weight:bold;margin-top:14px;color:var(--brand)}
+ .moved{color:var(--mov);font-size:13px}
+ .blu{color:var(--blue)}
+ .grt{color:var(--green)}
+ small{color:var(--muted)}
+ h3{margin:0 0 6px}
+ .scroll{overflow-x:auto}
+ #semana table{touch-action:pan-y}
+ table{border-collapse:collapse;width:100%;min-width:0;font-size:13px}
+ th,td{border:1px solid var(--line);padding:3px 4px;text-align:center;vertical-align:top}
+ th{color:var(--brand)}
+ th small{display:block;font-weight:normal}
+ td.h{font-weight:bold;white-space:nowrap;width:46px;line-height:1.1}
+ .aula{background:var(--cell);border-radius:6px;padding:2px 4px;margin:1px 0;line-height:1.15;word-break:break-word}
+ .aula.m{outline:2px solid #ffb347}
+ .aula.enc{background:#f8d7d3;color:#7a1d12;font-weight:bold}
+ @media (prefers-color-scheme:dark){.aula.enc{background:#5a2420;color:#f6d3ce}}
+ .aula.ex{outline:2px solid var(--blue)}
+ .aula.pr{outline:3px solid var(--green)}
+ .aula.abs{background:#d0d0d0;color:#555;text-decoration:line-through;font-weight:normal}
+ @media (prefers-color-scheme:dark){.aula.abs{background:#4a4a4a;color:#bbb}}
+ td.pst:not(.fe):not(.ft),th.pst:not(.fe):not(.ft){background:#e2e2e2}
+ @media (prefers-color-scheme:dark){td.pst:not(.fe):not(.ft),th.pst:not(.fe):not(.ft){background:#484848}}
+ td.fe{background:#d8c7f2}
+ td.ft{background:#a9764a}
+ th.fe{background:#d8c7f2;color:#4a2c80}
+ th.ft{background:#a9764a;color:#fff}
+ th.fe small,th.ft small{color:inherit}
+ th small.fn{font-size:10px;line-height:1.15;word-break:break-word}
+ td.fe.frei{cursor:pointer}
+ @media (prefers-color-scheme:dark){td.fe{background:#4b3b73}td.ft{background:#6b4326}th.fe{background:#4b3b73;color:#e6dbff}th.ft{background:#6b4326;color:#f3e1cf}}
+ .rp{color:var(--blue);font-weight:bold}
+ .rpf{color:#9b59b6;font-weight:bold}
+ .ast{color:var(--fg);font-size:1.25em;line-height:1;font-weight:inherit;margin-left:.05em}
+ ul.leg{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--muted)}
+ ul.leg li{margin:3px 0}
+ details.expl{margin:6px 0}
+ details.expl summary{cursor:pointer;color:var(--brand);font-size:13px;font-weight:bold;list-style:none}
+ details.expl summary::-webkit-details-marker{display:none}
+ details.expl summary::before{content:"▸ "}
+ details.expl[open] summary::before{content:"▾ "}
+ #krankCard textarea{margin-top:8px}
+ .row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+ .row .n{flex:1;word-break:break-word}
+ .row button{width:auto;padding:4px 8px;margin:0;font-size:12px;background:var(--sec)}
+ .row button.d{background:var(--del)}
+ .add{display:flex;gap:8px}
+ .add input:first-child{flex:2}
+ .add input+input{flex:1}
+ .tot{display:flex;justify-content:space-between;font-weight:bold;margin-top:10px}
+ .in{color:var(--in)}.out{color:var(--out)}
+ details.ina{margin-top:10px}
+ details.ina .row{opacity:.75}
+ .res div{display:flex;justify-content:space-between;padding:4px 0;font-size:17px}
+ .res .saldo{border-top:2px solid var(--line);margin-top:6px;padding-top:8px;font-weight:bold;font-size:20px}
+ svg{width:100%;height:auto;display:block}
+ svg text{fill:var(--muted);font-size:10px}
+
+ /* ---- Cartões: altura reduzida (2/3), letras com o mesmo tamanho dos alunos da grade (13px) ---- */
+ .card:not(.scroll){padding:8px;margin:7px 0;font-size:13px}
+ .card:not(.scroll) small{font-size:13px}
+ .card:not(.scroll) h3{font-size:13px;margin:0 0 4px}
+ #aviso .card{font-size:13px}
+ .card:not(.scroll) input,.card:not(.scroll) select,.card:not(.scroll) textarea{padding:6px 7px;font-size:13px;margin:3px 0}
+ .card:not(.scroll) button{padding:4px 7px;font-size:13px;margin:2px 0}
+ .card:not(.scroll) button[style]{font-size:13px!important;padding:3px 6px!important}
+ .card:not(.scroll) .nav button{padding:4px 8px}
+ .card:not(.scroll) .nav span{font-size:13px}
+ .card:not(.scroll) .row{padding:5px 0;gap:6px}
+ .card:not(.scroll) .row button{font-size:13px;padding:3px 5px;margin:0}
+ .card:not(.scroll) .moved{font-size:13px}
+ .card:not(.scroll) .tot{margin-top:7px}
+ .card:not(.scroll) .dia{margin-top:9px}
+ .card:not(.scroll) .res div{font-size:13px;padding:3px 0}
+ .card:not(.scroll) .res .saldo{font-size:13px;margin-top:4px;padding-top:5px}
+ .card.res div{font-size:13px;padding:3px 0}
+ .card.res .saldo{font-size:13px;margin-top:4px;padding-top:5px}
+ .card:not(.scroll) details.expl summary{font-size:13px}
+</style>
+</head>
+<body>
+<header>🎸 Gitarren-Planer</header>
+<div class="tabs"><button id="tPlan" class="on" onclick="setTab('plan')">🎸 Planner</button><button id="tFin" onclick="setTab('fin')">💶 Financeiro</button></div>
+
+<main id="tabPlan">
+ <div class="card">
+ <div class="nav">
+ <button onclick="mudaSemana(-1)" aria-label="Vorherige Woche">◀</button>
+ <span id="tituloSemana" onclick="toggleSemanas()"></span>
+ <button onclick="mudaSemana(1)" aria-label="Nächste Woche">▶</button>
+ </div>
+ <div id="semanaMenu" style="display:none"></div>
+ </div>
+ <div id="aviso"></div>
+ <div id="painel"></div>
+ <div id="semana"></div>
+
+ <div class="card">
+ <details><summary><b id="reporTitel">🔁 Nachholen</b></summary><div id="repor"></div></details>
+ </div>
+
+ <div class="card">
+ <h3>Freie Zeiten für neue Schüler</h3>
+ <details class="expl"><summary>ⓘ Wie werden die freien Zeiten berechnet?</summary><small>30-Minuten-Unterricht, 13:30 bis 20:00 Uhr, montags, dienstags und freitags. Berücksichtigt die festen Zeiten der Schüler (auch reservierte Probestunden).</small></details>
+ <div style="display:flex;gap:8px"><button onclick="livres()">Freie Zeiten anzeigen und kopieren</button><button class="sec" style="width:auto;padding:10px 14px" onclick="document.getElementById('livresTxt').value=''" aria-label="Freie Zeiten löschen">✕</button></div>
+ <textarea id="livresTxt" rows="5" readonly placeholder="Hier erscheinen die freien Zeiten"></textarea>
+ </div>
+
+ <div class="card">
+ <h3 id="formTitulo">Neuer Schüler</h3>
+ <small id="histHinweis">Wenn Tag oder Uhrzeit geändert werden, gilt die neue feste Zeit ab nächster Woche. Frühere Wochen behalten die alte Zeit.</small>
+ <input id="nome" placeholder="Name">
+ <small>Status</small>
+ <select id="status" onchange="toggleStatus()">
+ <option value="vertrag">Fester Schüler (Vertrag)</option>
+ <option value="probe">Probestunde (noch kein Vertrag)</option>
+ </select>
+ <div id="probeBox" style="display:none">
+ <small>Datum der Probestunde (Termin bleibt reserviert, bis der Vertrag da ist)</small>
+ <input id="probeDatum" type="date" onchange="probeDia()">
+ <small id="probeTag"></small>
+ </div>
+ <small>Geburtsdatum</small>
+ <input id="nasc" type="date">
+ <small>Unterrichtsbeginn</small>
+ <input id="inicio" type="date">
+ <small>Enddatum (optional)</small>
+ <input id="fim" type="date">
+ <input id="valor" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Bezahlter Betrag (€)">
+ <input id="resp" placeholder="Erziehungsberechtigte/r (Mutter oder Vater)">
+ <small>Kontakt</small>
+ <input id="tel" type="tel" inputmode="tel" autocomplete="off" placeholder="Telefonnummer">
+ <small>Bankdaten</small>
+ <input id="banco" placeholder="Name der Bank">
+ <input id="iban" value="DE" maxlength="22" autocapitalize="characters" autocomplete="off" placeholder="IBAN" oninput="ibanFix(this)">
+ <small>SEPA-Datum</small>
+ <input id="sepa" type="date">
+ <select id="dia">
+ <option value="1">Montag</option><option value="2">Dienstag</option>
+ <option value="3">Mittwoch</option><option value="4">Donnerstag</option>
+ <option value="5">Freitag</option><option value="6">Samstag</option>
+ <option value="0">Sonntag</option>
+ </select>
+ <input id="hora" type="time" value="14:00">
+ <small>Dauer der Stunde</small>
+ <select id="dur">
+ <option value="30">30 Minuten</option>
+ <option value="45">45 Minuten</option>
+ <option value="60">60 Minuten</option>
+ </select>
+ <button onclick="salvarAluno()">Schüler speichern</button>
+ <button class="sec" onclick="limparForm()">Bearbeitung abbrechen</button>
+ </div>
+
+ <div class="card">
+ <details id="bkDet"><summary><b>💾 Datensicherung</b></summary>
+ <small>Zum Sichern oder Umziehen auf eine neue Version: erst exportieren, dann in der neuen Version importieren. Der Export enthält auch die Finanzen.</small>
+ <div style="display:flex;gap:8px"><button onclick="exportDaten()">Daten exportieren (kopieren)</button><button class="sec" style="width:auto;padding:10px 14px" onclick="document.getElementById('backupTxt').value=''" aria-label="Export löschen">✕</button></div>
+ <textarea id="backupTxt" rows="5" placeholder="Hier erscheint der Export. Zum Importieren hier einfügen."></textarea>
+ <button class="sec" onclick="importDaten()">Daten importieren (ersetzt alles)</button>
+ </details>
+ </div>
+
+ <div class="card">
+ <details><summary><b>🎓 Níveis do violão / Gitarren-Stufen</b></summary>
+ <p><b>🇧🇷 Português</b></p>
+ <p><b>Iniciante</b></p>
+ <small>• Partes do violão, afinação, postura e como segurar a palheta<br>
+ • Primeiros acordes abertos (Em, Am, E, A, D, C, G)<br>
+ • Batidas simples e troca de acordes com ritmo<br>
+ • Tablatura básica para tocar melodias em uma corda<br>
+ • Tocar músicas fáceis com 3 ou 4 acordes</small>
+ <p><b>Intermediário</b></p>
+ <small>• Pestana e acordes com pestana (F, Bm)<br>
+ • Acordes com sétima e variações<br>
+ • Ritmos variados (pop, sertanejo, samba, bossa)<br>
+ • Dedilhados (arpejos)<br>
+ • Escala maior, escala pentatônica e leitura de tablatura mais completa<br>
+ • Noções de ritmo e tempo (compasso)</small>
+ <p><b>Avançado</b></p>
+ <small>• Acordes complexos (com nona, invertidos, dissonantes)<br>
+ • Improvisação e solos usando escalas<br>
+ • Técnicas: ligados, bends, vibrato, palhetada alternada<br>
+ • Harmonia: campo harmônico, saber por que os acordes funcionam juntos<br>
+ • Leitura de partitura e tocar de ouvido<br>
+ • Repertório próprio, arranjos e composição</small>
+ <p><small><b>Sobre partitura:</b> é opcional para quem quer tocar popular. É essencial para o violão clássico ou para quem quer estudar música a fundo.</small></p>
+ <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+ <p><b>🇩🇪 Deutsch</b></p>
+ <p><b>Anfänger</b></p>
+ <small>• Teile der Gitarre, Stimmen, Haltung und richtiges Halten des Plektrums<br>
+ • Erste offene Akkorde (Em, Am, E, A, D, C, G)<br>
+ • Einfache Schlagmuster und Akkordwechsel im Rhythmus<br>
+ • Grundlagen der Tabulatur: Melodien auf einer Saite spielen<br>
+ • Leichte Lieder mit 3 oder 4 Akkorden spielen</small>
+ <p><b>Fortgeschrittene</b></p>
+ <small>• Barré und Barré-Akkorde (F, Hm)<br>
+ • Septakkorde und Variationen<br>
+ • Verschiedene Rhythmen (Pop, Sertanejo, Samba, Bossa Nova)<br>
+ • Fingerpicking (Arpeggien)<br>
+ • Dur-Tonleiter, Pentatonik und anspruchsvolleres Lesen von Tabulaturen<br>
+ • Grundlagen von Rhythmus und Takt</small>
+ <p><b>Profis</b></p>
+ <small>• Komplexe Akkorde (mit None, Umkehrungen, Dissonanzen)<br>
+ • Improvisation und Soli mit Tonleitern<br>
+ • Techniken: Hammer-on, Pull-off, Bending, Vibrato, Wechselschlag<br>
+ • Harmonielehre: Stufenakkorde und warum Akkorde zusammenpassen<br>
+ • Noten lesen und nach Gehör spielen<br>
+ • Eigenes Repertoire, Arrangements und Komposition</small>
+ <p><small><b>Zu den Noten:</b> Sie sind optional, wenn man Popmusik spielen möchte. Für klassische Gitarre oder ein tieferes Musikstudium sind sie unverzichtbar.</small></p>
+ </details>
+ </div>
+
+ <div class="card">
+ <details><summary><b>📍 Meine Adresse</b></summary>
+ <p id="adresseTxt" style="white-space:pre-line">Dillsteinerstraße 15
+75173 Pforzheim
+
+Der Eingang befindet sich direkt neben dem Haupteingang des Musikhauses Schlaile. Im 1. Stock ist mein Jay Musik-Schild gut sichtbar.</p>
+ <button class="sec" onclick="kopierenAdresse()">Adresse kopieren</button>
+ </details>
+ </div>
+
+ <div class="card">
+ <details><summary><b id="ab13Titel">🎓 Schüler ab 13 Jahren</b></summary><div id="ab13Liste"></div></details>
+ </div>
+
+ <div class="card">
+ <details><summary><b>📋 Schülerliste (A–Z)</b></summary><div id="dados"></div>
+ <div style="display:flex;gap:8px"><button class="sec" onclick="kopierenSchueler()">Schülerliste kopieren</button><button class="sec" style="width:auto;padding:10px 14px" onclick="document.getElementById('dadosTxt').value=''" aria-label="Schülerliste löschen">✕</button></div>
+ <textarea id="dadosTxt" rows="6" readonly placeholder="Hier erscheint die Liste zum Kopieren"></textarea></details>
+ </div>
+</main>
+
+<main id="tabFin" style="display:none">
+ <div class="card res">
+ <div><span id="rEntLbl">Entradas (alunos)</span><span class="in" id="rEnt"></span></div>
+ <div><span>Entradas extras</span><span class="in" id="rExt"></span></div>
+ <div><span>Despesas</span><span class="out" id="rDes"></span></div>
+ <div class="saldo"><span>Saldo</span><span id="rSaldo"></span></div>
+ </div>
+
+ <div class="card">
+ <h3 class="in" id="tEntLbl">⬆ Entradas (alunos)</h3>
+ <div id="lent"></div>
+ <small>Os alunos vêm automaticamente do Planner (valor, data de saída e Probestunde). Toque num aluno para corrigir o valor.</small>
+ </div>
+
+ <div class="card">
+ <h3 class="in">⭐ Entradas extras (shows, apresentações...)</h3>
+ <div id="lext"></div>
+ <div class="add"><input id="n_ext" placeholder="Descrição (ex.: show no bar)"><input id="v_ext" type="number" inputmode="decimal" step="0.01" min="0" placeholder="€"></div>
+ <button onclick="fin_add('ext')">Adicionar entrada extra</button>
+ </div>
+
+ <div class="card">
+ <h3 class="out">⬇ Despesas</h3>
+ <div id="ldes"></div>
+ <div class="add"><input id="n_des" placeholder="Descrição (ex.: aluguel)"><input id="v_des" type="number" inputmode="decimal" step="0.01" min="0" placeholder="€"></div>
+ <button onclick="fin_add('des')">Adicionar despesa</button>
+ </div>
+
+ <div class="card">
+ <h3>📊 Gráfico</h3>
+ <div id="grafico"></div>
+ </div>
+
+ <div class="card">
+ <h3>📄 Relatório mensal</h3>
+ <div style="display:flex;gap:8px"><button class="sec" onclick="fin_copiarRel()">Gerar e copiar lista</button><button class="sec" style="width:auto;padding:10px 14px" onclick="document.getElementById('relTxt').value=''" aria-label="Lista apagar">✕</button></div>
+ <textarea id="relTxt" rows="8" readonly placeholder="Aqui aparece a lista para copiar"></textarea>
+ </div>
+
+ <div class="card">
+ <h3>🧾 Relatório anual (contabilidade)</h3>
+ <small>Ano</small>
+ <input id="relAno" type="number" inputmode="numeric" min="2000" max="2100">
+ <div style="display:flex;gap:8px"><button onclick="fin_relAnual()">Gerar e copiar</button><button class="sec" style="width:auto;padding:10px 14px" onclick="document.getElementById('relAnoTxt').value=''" aria-label="Relatório apagar">✕</button></div>
+ <textarea id="relAnoTxt" rows="10" readonly placeholder="Aqui aparece o relatório anual"></textarea>
+ </div>
+
+ <div class="card">
+ <details><summary><b>💾 Backup</b></summary>
+ <small>Exportar copia todos os dados como texto. Para restaurar, cole o texto e toque em importar.</small>
+ <div style="display:flex;gap:8px"><button onclick="fin_exportar()">Exportar dados (copiar)</button><button class="sec" style="width:auto;padding:10px 14px" onclick="document.getElementById('bk').value=''" aria-label="Backup apagar">✕</button></div>
+ <textarea id="bk" rows="5" placeholder="O texto do backup aparece aqui. Para importar, cole aqui."></textarea>
+ <button class="sec" onclick="fin_importar()">Importar dados (substitui tudo)</button>
+ </details>
+ </div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const NOMES=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+const CURTO=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+/* Schulferien Baden-Württemberg (Pforzheim): [Name, erster Tag, letzter Tag] – bei Bedarf hier anpassen */
+const FERIEN=[
+ ['Sommerferien','2026-07-30','2026-09-12'],
+ ['Herbstferien','2026-10-26','2026-10-30'],
+ ['Weihnachtsferien','2026-12-23','2027-01-09'],
+ ['Osterferien','2027-03-30','2027-04-03'],
+ ['Pfingstferien','2027-05-18','2027-05-29'],
+ ['Sommerferien','2027-07-29','2027-09-11'],
+ ['Herbstferien','2027-11-02','2027-11-06'],
+ ['Weihnachtsferien','2027-12-23','2028-01-08'],
+ ['Osterferien','2028-04-18','2028-04-22'],
+ ['Pfingstferien','2028-06-06','2028-06-17'],
+ ['Sommerferien','2028-07-27','2028-09-09'],
+ ['Herbstferien','2028-10-30','2028-11-03'],
+ ['Weihnachtsferien','2028-12-23','2029-01-05']
+];
+const _ft={};
+function feiertageJahr(y){
+ if(_ft[y])return _ft[y];
+ const m={};
+ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,q=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*q+114)/31),da=((h+l-7*q+114)%31)+1;
+ const os=new Date(y,mo-1,da);
+ function add(n,nome){const t=new Date(os);t.setDate(t.getDate()+n);m[iso(t)]=nome;}
+ add(-2,'Karfreitag');add(1,'Ostermontag');add(39,'Christi Himmelfahrt');add(50,'Pfingstmontag');add(60,'Fronleichnam');
+ m[y+'-01-01']='Neujahr';m[y+'-01-06']='Hl. Drei Könige';m[y+'-05-01']='Tag der Arbeit';m[y+'-10-03']='Tag der Dt. Einheit';m[y+'-11-01']='Allerheiligen';m[y+'-12-25']='1. Weihnachtstag';m[y+'-12-26']='2. Weihnachtstag';
+ _ft[y]=m;return m;
+}
+function tagStatus(s){
+ const f=feiertageJahr(Number(s.slice(0,4)))[s];
+ if(f)return {t:'ft',nome:f};
+ const fe=FERIEN.find(x=>s>=x[1]&&s<=x[2]);
+ if(fe)return {t:'fe',nome:fe[0]};
+ return null;
+}
+
+/* ---------- Hilfsfunktionen ---------- */
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmt(d){return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.';}
+function dataBR(s){const p=s.split('-');return p[2]+'.'+p[1]+'.'+p[0];}
+function moeda(n){return n.toFixed(2).replace('.',',')+' €';}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function mm(h){const p=h.split(':');return Number(p[0])*60+Number(p[1]);}
+function hh(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function alfa(l){return l.slice().sort((x,y)=>x.nome.localeCompare(y.nome,'de'));}
+function segunda(off){
+ const d=new Date(); const dia=d.getDay();
+ d.setDate(d.getDate()-((dia+6)%7)+off*7);
+ d.setHours(0,0,0,0); return d;
+}
+function datumDia(chave,dia){const d=new Date(chave+'T00:00:00');d.setDate(d.getDate()+((dia+6)%7));return d;}
+function kopieren(txt,t,msg){
+ if(t)t.value=txt;
+ try{navigator.clipboard.writeText(txt).then(()=>{if(msg)alert(msg);},()=>{if(t){t.focus();t.select();}});}catch(e){if(t){t.focus();t.select();}}
+}
+/* Auswahl der Dauer (30 / 45 / 60 Minuten) */
+function durOpt(sel){return [30,45,60].map(d=>'<option value="'+d+'"'+(d==Number(sel)?' selected':'')+'>'+d+' Minuten</option>').join('');}
+
+/* ---------- Daten ---------- */
+function ler(k,def){try{return JSON.parse(localStorage.getItem(k)||def);}catch(e){return JSON.parse(def);}}
+let alunos=ler('alunos','[]');
+let remarc=ler('remarc','{}');
+let abs=ler('abs','{}');
+let extra=ler('extra','{}');
+let offset=0, editando=null;
+alunos.forEach(a=>{delete a.email;});
+/* frühere feste Zeiten ohne Dauer bekommen die bisherige Dauer des Schülers */
+alunos.forEach(a=>{(a.hist||[]).forEach(y=>{if(y.dur===undefined)y.dur=Number(a.dur)||30;});});
+function salvar(){
+ try{
+ localStorage.setItem('alunos',JSON.stringify(alunos));
+ localStorage.setItem('remarc',JSON.stringify(remarc));
+ localStorage.setItem('abs',JSON.stringify(abs));
+ localStorage.setItem('extra',JSON.stringify(extra));
+ }catch(e){}
+}
+
+/* ---------- Wochenplan ---------- */
+/* Fester Termin des Schülers für eine Woche (berücksichtigt frühere feste Zeiten und Dauer) */
+function slot(a,chave){
+ let e=null;
+ (a.hist||[]).forEach(y=>{if(chave<=y.bis&&(!e||y.bis<e.bis))e=y;});
+ return e?{dia:e.dia,hora:e.hora,dur:Number(e.dur)||Number(a.dur)||30}:{dia:a.dia,hora:a.hora,dur:Number(a.dur)||30};
+}
+function aulasDaSemana(chave,todas){
+ let L=[];
+ alunos.forEach(a=>{
+  const s=slot(a,chave);
+  const r=(remarc[chave]||{})[a.id];
+  const dia=r?r.dia:s.dia, hora=r?r.hora:s.hora;
+  const ab=!!(abs[chave]||{})[a.id];
+  if(!(a.fim&&iso(datumDia(chave,dia))>a.fim))L.push({a,dia,hora,dur:s.dur,mov:!!r,ab});
+  /* verschobene Stunde: alter Termin bleibt grau durchgestrichen sichtbar */
+  if(r&&(r.dia!=s.dia||r.hora!==s.hora)&&!(a.fim&&iso(datumDia(chave,s.dia))>a.fim))L.push({a,dia:s.dia,hora:s.hora,dur:s.dur,mov:false,ab:true,ghost:true});
+ });
+ L=L.filter(x=>{
+  const a=x.a,ds=iso(datumDia(chave,x.dia));
+  if(a.probe&&a.probeDatum&&ds<a.probeDatum)return false;
+  const h=a.probeHist;
+  if(h){const st=(a.inicio&&a.inicio>h.datum)?a.inicio:null;if(!(st?ds>=st:ds>h.datum))return false;}
+  return true;
+ });
+ /* gespeicherte Probestunde bleibt in ihrer Woche sichtbar */
+ alunos.forEach(a=>{
+  const h=a.probeHist;
+  if(!h||!h.datum)return;
+  if(iso(datumDia(chave,h.dia))!==h.datum)return;
+  L.push({a,dia:h.dia,hora:h.hora,dur:Number(h.dur)||Number(a.dur)||30,mov:false,ab:false,probeH:true});
+ });
+ if(!todas)L=L.filter(x=>!tagStatus(iso(datumDia(chave,x.dia))));
+ (extra[chave]||[]).forEach((e,i)=>{
+  const a=alunos.find(z=>z.id===e.id);
+  if(a)L.push({a,dia:e.dia,hora:e.hora,dur:Number(a.dur)||30,mov:false,ab:false,ex:true,exi:i});
+ });
+ return L;
+}
+function geburtstagTorte(a,seg){
+ if(!a||!a.nasc)return '';
+ const p=a.nasc.split('-'),mo=Number(p[1]),da=Number(p[2]);
+ for(let i=0;i<7;i++){
+  const d=new Date(seg);d.setDate(d.getDate()+i);
+  if(d.getMonth()+1===mo&&d.getDate()===da)return ' 🎂';
+ }
+ return '';
+}
+function badgeRep(a){const f=a.repF||0,p=(a.rep||0)-f;return (p>0?' <span class="rp">↻'+p+'</span>':'')+(f>0?' <span class="rpf">☆'+f+'</span>':'');}
+
+function renderGrade(seg,aulas,todas){
+ if(!todas.length)return '<div class="card">Noch keine Stunden angelegt.</div>';
+ const FIXOS=[1,2,5];
+ const extras=[1,2,3,4,5,6,0].filter(d=>!FIXOS.includes(d)&&aulas.some(x=>x.dia==d));
+ const ordem=FIXOS.concat(extras);
+ const dauer=x=>Number(x.dur)||Number(x.a.dur)||30;
+ let step=1;
+ [30,15,5].some(s=>{if(todas.every(x=>mm(x.hora)%s===0&&dauer(x)%s===0)){step=s;return true;}return false;});
+ const RH=Math.max(8,Math.round(step*28/30));
+ const rows=[...new Set([].concat(...todas.map(x=>{const r=[];for(let t=mm(x.hora);t<mm(x.hora)+dauer(x);t+=step)r.push(t);return r;})))].sort((p,q)=>p-q);
+ const cols={};
+ ordem.forEach(d=>{
+ const cl=[];
+ aulas.filter(x=>x.dia==d).map(x=>({x:x,s:mm(x.hora),e:mm(x.hora)+dauer(x)})).sort((p,q)=>p.s-q.s).forEach(o=>{
+ const c=cl[cl.length-1];
+ if(c&&o.s<c.e){c.l.push(o.x);c.e=Math.max(c.e,o.e);}else cl.push({s:o.s,e:o.e,l:[o.x]});
+ });
+ cols[d]=cl;
+ });
+ const stat={},past={},hoje={},hojeIso=iso(new Date());
+ const agora=new Date(),agoraMin=agora.getHours()*60+agora.getMinutes();
+ const pt=(d,fimMin)=>past[d]||(hoje[d]&&agoraMin>=fimMin);
+ let h='<div class="card scroll"><table><thead><tr><th></th>';
+ ordem.forEach(d=>{
+ const data=new Date(seg); data.setDate(data.getDate()+((d+6)%7));
+ const st=tagStatus(iso(data)); stat[d]=st;
+ past[d]=iso(data)<hojeIso;
+ hoje[d]=iso(data)===hojeIso;
+ h+='<th class="'+(st?st.t:'')+(past[d]?' pst':'')+'">'+CURTO[d]+'<small>'+fmt(data)+'</small>'+(st?'<small class="fn">'+esc(st.nome)+'</small>':'')+'</th>';
+ });
+ h+='</tr></thead><tbody>';
+ const skip={};
+ ordem.forEach(d=>{skip[d]=0;});
+ rows.forEach(t=>{
+ h+='<tr style="height:'+RH+'px"><td class="h"'+(step<30?' style="padding:0;font-size:10px;line-height:12px"':'')+'>'+hh(t)+'</td>';
+ ordem.forEach(d=>{
+ if(skip[d]>0){skip[d]--;return;}
+ const st=stat[d];
+ const c=cols[d].find(z=>z.s===t);
+ if(!c){
+ const livreFerien=st&&st.t==='fe';
+ h+='<td class="'+(st?st.t:'')+(pt(d,t+step)?' pst':'')+(livreFerien?' frei':'')+'"'+(livreFerien?' onclick="ferienZelle('+d+',\''+hh(t)+'\')"':'')+'></td>';
+ return;
+ }
+ const n=rows.filter(r=>r>=c.s&&r<c.e).length;
+ skip[d]=n-1;
+ const cel=c.l;
+ const sty=cel.length===1?' style="box-sizing:border-box;min-height:'+Math.max(16,n*RH-8)+'px"':'';
+ h+='<td rowspan="'+n+'" class="'+(st?st.t:'')+(pt(d,c.e)?' pst':'')+'">'+cel.map(x=>'<div class="aula'+(x.mov?' m':'')+(x.a.fim?' enc':'')+(x.ab?' abs':'')+(x.ex?' ex':'')+((x.a.probe||x.probeH)&&!x.ex?' pr':'')+'"'+sty+' onclick="'+(x.ex?'abrirExtra('+x.exi+')':'abrirAula(\''+x.a.id+'\')')+'">'+esc(x.a.nome.trim().split(/\s+/)[0])+(x.ghost?'':geburtstagTorte(x.a,seg))+(x.a.obs&&x.a.obs.trim()?' <span class="ast">*</span>':'')+badgeRep(x.a)+'</div>').join('')+'</td>';
+ });
+ h+='</tr>';
+ });
+ return h+'</tbody></table><details class="expl"'+(window.exGrade?' open':'')+' ontoggle="window.exGrade=this.open"><summary>ⓘ Wie lese ich das Raster?</summary><ul class="leg">'+
+  '<li>Auf einen Schüler tippen: verschieben oder bearbeiten</li>'+
+  '<li>Blauer Rand = Nachholstunde (↻ = Pflicht offen, ☆ = freiwillig offen)</li>'+
+  '<li>Braun = Feiertag</li>'+
+  '<li>Grau durchgestrichen = abgesagt</li>'+
+  '<li>Grüner Rand = Probestunde (Termin reserviert, noch kein Vertrag)</li>'+
+  '<li>Hellgrauer Hintergrund = Zeit ist vorbei</li>'+
+  '<li>Lila = Schulferien (auf ein freies Feld tippen, um eine Nachholstunde einzutragen)</li>'+
+  '<li>Hellorangener Rand = verschoben</li>'+
+  '<li>Rot = Unterricht endet</li>'+
+  '<li>* = Notizen vorhanden (Schüler antippen, um sie zu lesen)</li>'+
+  '<li>🎂 = Geburtstag in dieser Woche</li>'+
+  '</ul></details></div>';
+}
+function renderSemana(){
+ const seg=segunda(offset),c=iso(seg);
+ $('semana').innerHTML=renderGrade(seg,aulasDaSemana(c),aulasDaSemana(c,true));
+}
+function render(){
+ const seg=segunda(offset),dom=new Date(seg);dom.setDate(dom.getDate()+6);
+ $('tituloSemana').textContent=fmt(seg)+' – '+fmt(dom);
+ $('painel').innerHTML='';
+ mostraAviso();mostraDados();mostraRepor();zeigeAb13();renderSemana();
+ fin_render();
+}
+function mudaSemana(n){offset+=n;render();}
+function toggleSemanas(){
+ const m=$('semanaMenu');
+ if(m.style.display==='block'){m.style.display='none';return;}
+ let h='';
+ for(let o=offset-4;o<=offset+20;o++){
+  const s=segunda(o),e=new Date(s);e.setDate(e.getDate()+6);
+  const sx=tagStatus(iso(s));
+  h+='<button class="'+(o===offset?'on':'')+(sx&&sx.t==='fe'?' fer':'')+'" onclick="irSemana('+o+')">'+fmt(s)+' – '+fmt(e)+(o===0?' (aktuell)':'')+(sx&&sx.t==='fe'?' · '+esc(sx.nome):'')+'</button>';
+ }
+ m.innerHTML=h;m.style.display='block';
+ const on=m.querySelector('.on'); if(on)m.scrollTop=on.offsetTop-m.offsetTop-60;
+}
+function irSemana(o){offset=o;$('semanaMenu').style.display='none';render();}
+function fechaPainel(){$('painel').innerHTML='';}
+
+/* ---------- Hinweise (Geburtstage, Datensicherung) ---------- */
+function mostraAviso(){
+ const hoje=new Date();hoje.setHours(0,0,0,0);
+ const l=[];
+ alunos.forEach(a=>{
+ if(!a.nasc)return;
+ const p=a.nasc.split('-');
+ let prox=new Date(hoje.getFullYear(),Number(p[1])-1,Number(p[2]));
+ if(prox<hoje)prox=new Date(hoje.getFullYear()+1,Number(p[1])-1,Number(p[2]));
+ const d=Math.round((prox-hoje)/86400000);
+ if(d<=7)l.push({d,txt:esc(a.nome)+' wird '+(d===0?'heute':d===1?'morgen':'in '+d+' Tagen')+' '+(prox.getFullYear()-Number(p[0]))+' Jahre alt ('+fmt(prox)+')'});
+ });
+ l.sort((x,y)=>x.d-y.d);
+ let h=l.length?'<div class="card"><b>🎂 Geburtstage diese Woche</b>'+l.map(x=>'<br>'+x.txt).join('')+'</div>':'';
+ let bk='';try{bk=localStorage.getItem('backup_datum')||'';}catch(e){}
+ if(alunos.length){
+  const tage=bk?Math.floor((hoje-new Date(bk+'T00:00:00'))/86400000):null;
+  if(tage===null||tage>30)h+='<div class="card" style="border-left:6px solid #c0392b" onclick="zeigeBackup()"><b>💾 Datensicherung</b><br>'+(tage===null?'Noch keine Sicherung gemacht.':'Letzte Sicherung vor '+tage+' Tagen.')+'<br><small>Die Daten sind nur auf diesem Gerät. Hier tippen und exportieren.</small></div>';
+ }
+ $('aviso').innerHTML=h;
+}
+function zeigeBackup(){const d=$('bkDet');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'});}
+function zeigeAb13(){
+ const heute=iso(new Date());
+ const alter=nasc=>{const n=new Date(nasc+'T00:00:00'),h=new Date();let i=h.getFullYear()-n.getFullYear();if(h.getMonth()<n.getMonth()||(h.getMonth()===n.getMonth()&&h.getDate()<n.getDate()))i--;return i;};
+ const l=alunos.filter(a=>a.nasc&&!(a.fim&&a.fim<heute)&&alter(a.nasc)>=13).map(a=>({a,j:alter(a.nasc)}));
+ l.sort((x,y)=>y.j-x.j||x.a.nome.localeCompare(y.a.nome,'de'));
+ $('ab13Titel').textContent='🎓 Schüler ab 13 Jahren ('+l.length+')';
+ $('ab13Liste').innerHTML=l.length?l.map(x=>'<div class="row"><span class="n">'+esc(x.a.nome)+(x.a.probe?' <small>(Probestunde)</small>':'')+'<br><small>Geboren: '+dataBR(x.a.nasc)+'</small></span><b>'+x.j+' Jahre</b></div>').join(''):'<br><small>Noch kein Schüler ab 13 Jahren.</small>';
+}
+
+/* ---------- Schüler-Fenster (Antippen im Raster) ---------- */
+function abrirAula(id){
+ const a=alunos.find(x=>x.id===id); if(!a)return;
+ const chave=iso(segunda(offset));
+ const r=(remarc[chave]||{})[id];
+ const s=slot(a,chave);
+ const dia=r?r.dia:s.dia, hora=r?r.hora:s.hora;
+ const ab=!!(abs[chave]||{})[id];
+ const ops=[1,2,3,4,5,6,0].map(d=>'<option value="'+d+'"'+(d==dia?' selected':'')+'>'+NOMES[d]+'</option>').join('');
+ $('painel').innerHTML='<div class="card"><b>'+esc(a.nome)+'</b>'+(a.probe?' <span class="grt"><b>(Probestunde'+(a.probeDatum?' am '+dataBR(a.probeDatum):'')+')</b></span>':'')+'<br><small>Diese Woche: '+NOMES[dia]+', '+hora+' ('+s.dur+' Min.)'+(r?' (verschoben)':'')+'</small>'+
+ '<small>Notizen: was wurde geübt</small><textarea id="pObs" rows="3"></textarea>'+
+ '<button class="grn" onclick="speichernInfo(\''+id+'\')">💾 Notizen speichern</button>'+
+ (a.probe?'<button class="grn" onclick="vertrag(\''+id+'\')">✔ Vertrag erhalten</button>':'')+
+ '<button class="'+(ab?'sec':'del')+'" onclick="absage(\''+id+'\')">'+(ab?'Absage zurücknehmen':'Stunde abgesagt (krank / fällt aus)')+'</button>'+
+ '<button class="sec" onclick="repor(\''+id+'\',1)">↻ +1 Nachholstunde (Pflicht)</button>'+
+ '<button class="sec" onclick="repor(\''+id+'\',1,\'F\')">☆ +1 Nachholstunde (freiwillig)</button>'+
+ ((a.rep||0)>0?'<button class="sec" onclick="repor(\''+id+'\',-1)">Nachholstunde erledigt (−1)</button>':'')+
+ '<select id="rDia">'+ops+'</select><input id="rHora" type="time" value="'+hora+'">'+
+ '<button onclick="confirmaRemarcar(\''+id+'\')">Nur diese Woche verschieben</button>'+
+ (a.probe?'':'<button class="blue" onclick="festPanel(\''+id+'\')">📌 Festen Termin ändern (ab nächster Woche)</button>')+
+ (r?'<button class="sec" onclick="desfazer(\''+id+'\')">Zurück zur festen Zeit</button>':'')+
+ '<button class="sec" onclick="editar(\''+id+'\')">Feste Zeit oder Daten ändern</button>'+
+ '<button class="del" onclick="remover(\''+id+'\')">Schüler löschen</button>'+
+ '<button class="sec" onclick="fechaPainel()">Schließen</button></div>';
+ $('pObs').value=a.obs||'';
+ window.scrollTo(0,0);
+}
+function speichernInfo(id){
+ const a=alunos.find(x=>x.id===id); if(!a)return;
+ a.obs=$('pObs').value;
+ salvar();render();abrirAula(id);
+}
+function confirmaRemarcar(id){
+ const dia=Number($('rDia').value);
+ const hora=$('rHora').value;
+ if(!hora){alert('Bitte Uhrzeit wählen');return;}
+ const chave=iso(segunda(offset));
+ if(aulasDaSemana(chave).some(x=>x.a.id!==id&&!x.ghost&&x.dia==dia&&x.hora===hora)&&!confirm('Zu dieser Zeit gibt es schon eine Stunde. Trotzdem verschieben?'))return;
+ remarc[chave]=remarc[chave]||{};
+ remarc[chave][id]={dia,hora};
+ salvar();render();
+}
+function desfazer(id){
+ const chave=iso(segunda(offset));
+ if(remarc[chave])delete remarc[chave][id];
+ salvar();render();
+}
+function absage(id){
+ const chave=iso(segunda(offset));
+ abs[chave]=abs[chave]||{};
+ const war=!!abs[chave][id];
+ if(war)delete abs[chave][id];else abs[chave][id]=true;
+ salvar();render();
+ if(war)return;
+ const a=alunos.find(x=>x.id===id); if(!a)return;
+ const vn=a.nome.trim().split(/\s+/)[0];
+ $('painel').innerHTML='<div class="card" id="krankCard"><b>Nachricht für '+esc(vn)+'</b><textarea id="krankTxt" rows="3" readonly></textarea><div style="display:flex;gap:8px"><button class="sec" onclick="kopierenKrank()">Nachricht kopieren</button><button class="sec" style="width:auto;padding:10px 14px" onclick="fechaPainel()" aria-label="Nachricht löschen">✕</button></div></div>';
+ kopieren('Danke fürs Bescheid geben und Gute Besserung für '+vn+'.',$('krankTxt'),'');
+ window.scrollTo(0,0);
+}
+function kopierenKrank(){const t=$('krankTxt');if(t)kopieren(t.value,t,'Nachricht kopiert');}
+function remover(id){
+ if(!confirm('Diesen Schüler löschen?'))return;
+ alunos=alunos.filter(a=>a.id!==id);
+ Object.keys(remarc).forEach(s=>delete remarc[s][id]);
+ Object.keys(abs).forEach(s=>delete abs[s][id]);
+ Object.keys(extra).forEach(s=>{extra[s]=extra[s].filter(e=>e.id!==id);});
+ salvar();render();
+}
+
+/* ---------- Fester Termin ändern ---------- */
+function festPanel(id){
+ const a=alunos.find(x=>x.id===id); if(!a)return;
+ const opt=sel=>[1,2,3,4,5,6,0].map(d=>'<option value="'+d+'"'+(d==sel?' selected':'')+'>'+NOMES[d]+'</option>').join('');
+ const dnow=Number(a.dur)||30;
+ $('painel').innerHTML='<div class="card"><b>Festen Termin ändern: '+esc(a.nome)+'</b>'+
+  '<br><small>Jetzt: '+NOMES[a.dia]+', '+a.hora+' ('+dnow+' Min.). Der neue Termin gilt ab nächster Woche. Diese und frühere Wochen behalten die alte Zeit.</small>'+
+  '<small>Neuer Tag</small><select id="fDia">'+opt(a.dia)+'</select>'+
+  '<small>Neue Uhrzeit</small><input id="fHora" type="time" value="'+a.hora+'">'+
+  '<small>Neue Dauer</small><select id="fDur">'+durOpt(dnow)+'</select>'+
+  '<button class="grn" onclick="festOk(\''+id+'\')">✔ Neuen festen Termin speichern</button>'+
+  '<hr style="border:none;border-top:1px solid var(--line);margin:14px 0">'+
+  '<b>Falsch geändert?</b><br><small>Alten Termin wiederherstellen. Er gilt für diese Woche und früher. Der jetzige feste Termin ('+NOMES[a.dia]+', '+a.hora+', '+dnow+' Min.) gilt dann ab nächster Woche.</small>'+
+  '<small>Alter Tag</small><select id="wDia">'+opt(1)+'</select>'+
+  '<small>Alte Uhrzeit</small><input id="wHora" type="time" value="14:00">'+
+  '<small>Alte Dauer</small><select id="wDur">'+durOpt(30)+'</select>'+
+  '<button class="blue" onclick="festRestore(\''+id+'\')">↩ Alten Termin wiederherstellen</button>'+
+  '<button class="sec" onclick="fechaPainel()">Schließen</button></div>';
+ window.scrollTo(0,0);
+}
+function festOk(id){
+ const a=alunos.find(x=>x.id===id); if(!a)return;
+ const dia=Number($('fDia').value),hora=$('fHora').value,dur=Number($('fDur').value)||30;
+ if(!hora){alert('Bitte Uhrzeit wählen');return;}
+ if(dia===Number(a.dia)&&hora===a.hora&&dur===(Number(a.dur)||30)){alert('Das ist schon der feste Termin');return;}
+ if(!confirm(a.nome+': neuer fester Termin '+NOMES[dia]+', '+hora+' ('+dur+' Min.) ab nächster Woche.'))return;
+ a.hist=a.hist||[];
+ const bis=iso(segunda(0));
+ if(!a.hist.some(y=>y.bis===bis))a.hist.push({dia:a.dia,hora:a.hora,dur:Number(a.dur)||30,bis});
+ a.dia=dia;a.hora=hora;a.dur=dur;
+ salvar();fechaPainel();render();
+}
+function festRestore(id){
+ const a=alunos.find(x=>x.id===id); if(!a)return;
+ const dia=Number($('wDia').value),hora=$('wHora').value,dur=Number($('wDur').value)||30;
+ if(!hora){alert('Bitte Uhrzeit wählen');return;}
+ if(!confirm(a.nome+': diese und frühere Wochen = '+NOMES[dia]+', '+hora+' ('+dur+' Min.). Ab nächster Woche = '+NOMES[a.dia]+', '+a.hora+' ('+(Number(a.dur)||30)+' Min.).'))return;
+ const chave=iso(segunda(0));
+ a.hist=(a.hist||[]).filter(y=>y.bis!==chave);
+ a.hist.push({dia,hora,dur,bis:chave});
+ if(remarc[chave])delete remarc[chave][id];
+ salvar();fechaPainel();render();
+}
+
+/* ---------- Nachholstunden ---------- */
+function repNorm(a,d){
+ const f=a.repF||0,p=Math.max(0,(a.rep||0)-f);
+ const old=Array.isArray(a.repL)?a.repL:[];
+ let res=[];
+ [['P',p],['F',f]].forEach(c=>{
+  const l=old.filter(x=>x.t===c[0]);
+  while(l.length<c[1])l.push({t:c[0],d:d});
+  while(l.length>c[1])l.shift();
+  res=res.concat(l);
+ });
+ a.repL=res;
+}
+function repChange(a,fn){repNorm(a,'');fn();repNorm(a,iso(new Date()));}
+function repor(id,n,t){
+ const a=alunos.find(x=>x.id===id); if(!a)return;
+ repChange(a,()=>{
+  let f=a.repF||0,p=Math.max(0,(a.rep||0)-f);
+  if(t==='F')f=Math.max(0,f+n);else p=Math.max(0,p+n);
+  a.repF=f;a.rep=p+f;
+ });
+ salvar();render();
+}
+function setzeExtra(id,dia,hora,t){
+ const chave=iso(segunda(offset));
+ extra[chave]=extra[chave]||[];
+ extra[chave].push({id,dia,hora,t:t==='F'?'F':'P'});
+ const a=alunos.find(x=>x.id===id);
+ if(a)repChange(a,()=>{
+  let f=a.repF||0,p=Math.max(0,(a.rep||0)-f);
+  if(t==='F')f=Math.max(0,f-1);else p=Math.max(0,p-1);
+  a.repF=f;a.rep=p+f;
+ });
+ salvar();render();
+}
+function abrirExtra(i){
+ const chave=iso(segunda(offset)); const e=(extra[chave]||[])[i]; if(!e)return;
+ const a=alunos.find(x=>x.id===e.id); if(!a)return;
+ $('painel').innerHTML='<div class="card"><b>'+esc(a.nome)+'</b><br><small>Nachholstunde: '+NOMES[e.dia]+', '+e.hora+'</small><button class="del" onclick="entfernenExtra('+i+')">Nachholstunde entfernen</button><button class="sec" onclick="fechaPainel()">Schließen</button></div>';
+ window.scrollTo(0,0);
+}
+function entfernenExtra(i){
+ const chave=iso(segunda(offset)); const e=(extra[chave]||[])[i]; if(!e)return;
+ extra[chave].splice(i,1);
+ const a=alunos.find(x=>x.id===e.id);
+ if(a)repChange(a,()=>{if(e.t==='F')a.repF=(a.repF||0)+1;a.rep=(a.rep||0)+1;});
+ salvar();render();
+}
+function mostraRepor(){
+ const l=alfa(alunos.filter(a=>(a.rep||0)>0));
+ let tot=0,totF=0;
+ const z=(a,t,n)=>{
+  if(n<=0)return '';
+  const ds=(a.repL||[]).filter(x=>x.t===t&&x.d).map(x=>dataBR(x.d));
+  return '<div style="display:flex;gap:6px;align-items:center;margin:4px 0"><span style="flex:1"><small>'+(t==='F'?'☆ Freiwillig':'↻ Pflicht')+'</small> <b>'+n+'</b></span><button class="sec" style="width:auto;padding:8px 12px" onclick="repor(\''+a.id+'\',-1,\''+t+'\')">−1</button><button style="width:auto;padding:8px 12px" onclick="repor(\''+a.id+'\',1,\''+t+'\')">+1</button><button class="blue" style="width:auto;padding:8px 12px" onclick="vorschlag(\''+a.id+'\',\''+t+'\')">Termin</button></div>'+(ds.length?'<div style="margin:0 0 4px"><small>Erstellt am: '+ds.join(', ')+'</small></div>':'');
+ };
+ const h=l.map(a=>{const f=a.repF||0,p=a.rep-f;tot+=a.rep;totF+=f;return '<div style="margin:10px 0;padding-bottom:6px;border-bottom:1px solid var(--line)"><b>'+esc(a.nome)+'</b>'+z(a,'P',p)+z(a,'F',f)+'</div>';}).join('');
+ $('repor').innerHTML=l.length?h+'<b>Gesamt: '+tot+' Stunde(n)</b><br><small>Pflicht: '+(tot-totF)+' · Freiwillig: '+totF+'</small>':'<br><small>Keine Nachholstunden offen.</small>';
+ $('reporTitel').textContent='🔁 Nachholen ('+tot+')';
+}
+function ferienZelle(dia,hora){
+ const l=alfa(alunos.filter(a=>(a.rep||0)>0));
+ const dt=datumDia(iso(segunda(offset)),dia);
+ const bt=(a,t,n)=>n>0?'<button class="blue" onclick="setzeExtra(\''+a.id+'\','+dia+',\''+hora+'\',\''+t+'\')">'+esc(a.nome)+' – '+(t==='F'?'☆ freiwillig':'↻ Pflicht')+' ('+n+')</button>':'';
+ $('painel').innerHTML='<div class="card"><b>Nachholstunde eintragen</b><br><small>'+NOMES[dia]+' '+fmt(dt)+', '+hora+' (Schulferien)</small>'+
+ (l.length?l.map(a=>{const f=a.repF||0;return bt(a,'P',a.rep-f)+bt(a,'F',f);}).join(''):'<br><small>Keine Nachholstunden offen.</small>')+
+ '<button class="sec" onclick="fechaPainel()">Schließen</button></div>';
+ window.scrollTo(0,0);
+}
+/* Freie Startzeiten: beginnen direkt nach dem Ende der vorherigen Stunde (ohne Lücke) */
+function freieSlots(occ,ini,fim,dur){
+ occ=occ.slice().sort((a,b)=>a[0]-b[0]);
+ const res=[];let cur=ini,s;
+ occ.forEach(o=>{
+  if(o[0]>cur){for(s=cur;s+dur<=Math.min(o[0],fim);s+=dur)res.push(s);}
+  if(o[1]>cur)cur=o[1];
+ });
+ for(s=cur;s+dur<=fim;s+=dur)res.push(s);
+ return res;
+}
+function vorschlag(id,t){
+ const a=alunos.find(x=>x.id===id); if(!a)return;
+ const seg=segunda(offset),chave=iso(seg);
+ const dom=new Date(seg);dom.setDate(dom.getDate()+6);
+ const alle=aulasDaSemana(chave);
+ const belegt=alle.filter(x=>!x.ab).map(x=>({d:x.dia,m:mm(x.hora),e:mm(x.hora)+(Number(x.dur)||30)}));
+ const fehlt=alle.filter(x=>x.ab&&!x.ex);
+ const jetzt=new Date();
+ let h='';
+ [1,2,5].forEach(d=>{
+  const dt=new Date(seg);dt.setDate(dt.getDate()+((d+6)%7));
+  const st=tagStatus(iso(dt));
+  if(st&&st.t==='ft'){h+='<div class="dia">'+NOMES[d]+' '+fmt(dt)+'</div><small>Feiertag: '+esc(st.nome)+'</small>';return;}
+  const frei=[];
+  const occ=belegt.filter(b=>b.d===d).map(b=>[b.m,b.e]);
+  freieSlots(occ,mm('13:30'),mm('20:00'),30).forEach(s=>{
+   const tt=new Date(dt);tt.setHours(Math.floor(s/60),s%60,0,0);
+   if(tt<jetzt)return;
+   const wer=fehlt.find(x=>x.dia==d&&s<mm(x.hora)+(Number(x.dur)||30)&&s+30>mm(x.hora));
+   const lbl=hh(s)+(wer?' ('+esc(wer.a.nome.trim().split(/\s+/)[0])+' fehlt)':'');
+   frei.push('<button class="sec" style="width:auto;padding:8px 12px;margin:3px" onclick="setzeExtra(\''+id+'\','+d+',\''+hh(s)+'\',\''+(t||'P')+'\')">'+lbl+'</button>');
+  });
+  h+='<div class="dia">'+NOMES[d]+' '+fmt(dt)+(st?' 🟣 Schulferien':'')+'</div>'+(frei.join('')||'<small>keine freie Zeit</small>');
+ });
+ $('painel').innerHTML='<div class="card"><b>Nachholstunde für '+esc(a.nome)+'</b><br><small>Woche '+fmt(seg)+' – '+fmt(dom)+'. Mit den Pfeilen oben eine andere Woche wählen und dann erneut auf Termin tippen.</small>'+h+'<button class="sec" onclick="fechaPainel()">Schließen</button></div>';
+ window.scrollTo(0,0);
+}
+function livres(){
+ const ini=mm('13:30'),fim=mm('20:00'),dur=30;
+ let txt='Freie Zeiten für den Gitarrenunterricht ('+dur+' Min.):';
+ [1,2,5].forEach(d=>{
+ const ocup=alunos.filter(a=>a.dia==d&&!(a.fim&&a.fim<iso(new Date()))).map(a=>[mm(a.hora),mm(a.hora)+(Number(a.dur)||30)]);
+ const l=freieSlots(ocup,ini,fim,dur).map(hh);
+ txt+='\n'+NOMES[d]+': '+(l.join(', ')||'keine freie Zeit');
+ });
+ kopieren(txt,$('livresTxt'),'Text kopiert');
+}
+
+/* ---------- Schülerformular ---------- */
+function toggleStatus(){
+ const p=$('status').value==='probe';
+ $('probeBox').style.display=p?'block':'none';
+ $('dia').style.display=p?'none':'';
+ if(p)probeDia();else $('probeTag').textContent='';
+}
+function probeDia(){
+ const v=$('probeDatum').value;
+ const tag=$('probeTag');
+ if(!v){tag.textContent='';return;}
+ const w=new Date(v+'T00:00:00').getDay();
+ $('dia').value=String(w);
+ tag.textContent='Wochentag automatisch: '+NOMES[w]+' – bitte nur noch die Uhrzeit eintragen.';
+}
+function ibanFix(el){
+ let v=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(v.slice(0,2)!=='DE')v='DE'+v.replace(/^[A-Z]{0,2}/,'');
+ el.value=v.slice(0,22);
+}
+function ibanGrupo(s){return String(s).replace(/\s+/g,'').replace(/(.{4})/g,'$1 ').trim();}
+function salvarAluno(){
+ const nome=$('nome').value.trim();
+ if(!nome){alert('Bitte Namen eingeben');return;}
+ const probe=$('status').value==='probe';
+ const probeDatum=probe?$('probeDatum').value:'';
+ if(probe&&!probeDatum){alert('Bitte Datum der Probestunde wählen');return;}
+ const ibanV=$('iban').value.trim();
+ const hora=$('hora').value;
+ const dia=probe?new Date(probeDatum+'T00:00:00').getDay():Number($('dia').value);
+ const dados={nome,probe,probeDatum,nasc:$('nasc').value,inicio:$('inicio').value,fim:$('fim').value,valor:$('valor').value,resp:$('resp').value,
+ tel:$('tel').value.trim(),banco:$('banco').value.trim(),iban:ibanV==='DE'?'':ibanV,sepa:$('sepa').value,
+ dia,hora,dur:Number($('dur').value)||30};
+ if(editando){
+  const i=alunos.findIndex(a=>a.id===editando);
+  const a=alunos[i];
+  /* feste Zeit oder Dauer geändert: alte Werte bleiben für diese und frühere Wochen */
+  if(hora&&!probe&&!a.probe&&(dia!==Number(a.dia)||hora!==a.hora||dados.dur!==(Number(a.dur)||30))){
+   a.hist=a.hist||[];
+   const bis=iso(segunda(0));
+   if(!a.hist.some(y=>y.bis===bis))a.hist.push({dia:a.dia,hora:a.hora,dur:Number(a.dur)||30,bis});
+  }
+  alunos[i]={...a,...dados};
+ }else{
+  alunos.push({id:String(Date.now()),...dados});
+ }
+ salvar();limparForm();render();
+}
+function limparForm(){
+ editando=null;
+ ['nome','nasc','inicio','fim','valor','resp','tel','banco','sepa','probeDatum'].forEach(i=>$(i).value='');
+ $('iban').value='DE';
+ $('dur').value='30';
+ $('status').value='vertrag';toggleStatus();
+ $('formTitulo').textContent='Neuer Schüler';
+}
+function editar(id){
+ const a=alunos.find(x=>x.id===id); if(!a)return;
+ editando=id;
+ $('nome').value=a.nome;
+ $('status').value=a.probe?'probe':'vertrag';
+ $('probeDatum').value=a.probeDatum||'';
+ $('nasc').value=a.nasc||'';
+ $('inicio').value=a.inicio||'';
+ $('fim').value=a.fim||'';
+ $('valor').value=a.valor||'';
+ $('resp').value=a.resp||'';
+ $('tel').value=a.tel||'';
+ $('banco').value=a.banco||'';
+ $('iban').value=a.iban||'DE';
+ $('sepa').value=a.sepa||'';
+ $('dia').value=a.dia;
+ $('hora').value=a.hora;
+ $('dur').value=String(a.dur||30);
+ toggleStatus();
+ $('formTitulo').textContent='Schüler wird bearbeitet';
+ window.scrollTo(0,document.body.scrollHeight);
+}
+function vertrag(id){
+ const a=alunos.find(x=>x.id===id); if(!a||!a.probe)return;
+ const ops=[1,2,3,4,5,6,0].map(d=>'<option value="'+d+'"'+(d==a.dia?' selected':'')+'>'+NOMES[d]+'</option>').join('');
+ let vorschlagStart='';
+ if(a.inicio&&a.probeDatum&&a.inicio>a.probeDatum)vorschlagStart=a.inicio;
+ $('painel').innerHTML='<div class="card"><b>Vertrag erhalten: '+esc(a.nome)+'</b>'+
+ '<br><small>Probestunde'+(a.probeDatum?' am '+dataBR(a.probeDatum)+' ('+NOMES[a.dia]+', '+a.hora+')':'')+' bleibt im Raster in dieser Woche gespeichert.</small>'+
+ '<small>Neuer fester Tag</small><select id="vDia">'+ops+'</select>'+
+ '<small>Neue feste Uhrzeit</small><input id="vHora" type="time" value="'+a.hora+'">'+
+ '<small>Unterrichtsbeginn (leer = automatisch der erste passende Tag nach der Probestunde)</small><input id="vInicio" type="date" value="'+vorschlagStart+'">'+
+ '<button class="grn" onclick="vertragOk(\''+id+'\')">✔ Als festen Schüler speichern</button>'+
+ '<button class="sec" onclick="fechaPainel()">Schließen</button></div>';
+ window.scrollTo(0,0);
+}
+function vertragOk(id){
+ const a=alunos.find(x=>x.id===id); if(!a)return;
+ const dia=Number($('vDia').value);
+ const hora=$('vHora').value;
+ if(!hora){alert('Bitte Uhrzeit wählen');return;}
+ let start=$('vInicio').value;
+ const pd=a.probeDatum||'';
+ if(!start){
+  if(pd){
+   const d=new Date(pd+'T00:00:00');
+   d.setDate(d.getDate()+1);
+   while(d.getDay()!==dia)d.setDate(d.getDate()+1);
+   start=iso(d);
+  }else{
+   start=iso(new Date());
+  }
+ }
+ if(pd&&start<=pd){alert('Der Unterrichtsbeginn muss nach der Probestunde liegen');return;}
+ if(!confirm(a.nome+' wird zum festen Schüler: '+NOMES[dia]+', '+hora+', ab '+dataBR(start)+'.'))return;
+ if(pd)a.probeHist={datum:pd,dia:a.dia,hora:a.hora,dur:Number(a.dur)||30};
+ a.dia=dia;a.hora=hora;a.inicio=start;a.probe=false;a.probeDatum='';
+ salvar();render();
+}
+
+/* ---------- Schülerliste ---------- */
+function dadosAluno(a){
+ const v=parseFloat(a.valor);
+ return [['Status',a.probe?'Probestunde'+(a.probeDatum?' am '+dataBR(a.probeDatum):'')+' (Termin reserviert)':''],['Erziehungsberechtigte/r',a.resp],['Telefon',a.tel],['Bank',a.banco],['IBAN',a.iban?ibanGrupo(a.iban):''],['SEPA-Datum',a.sepa?dataBR(a.sepa):''],['Geburtsdatum',a.nasc?dataBR(a.nasc):''],['Unterrichtsbeginn',a.inicio?dataBR(a.inicio):''],['Unterrichtsende',a.fim?dataBR(a.fim):''],['Fester Termin',NOMES[a.dia]+', '+a.hora+' ('+(Number(a.dur)||30)+' Min.)'],['Betrag',isNaN(v)?'':moeda(v)],['Nachholstunden',(a.rep||0)>0?String(a.rep):''],['Notizen',a.obs]].filter(p=>p[1]);
+}
+function idadeTxt(a){
+ if(!a.nasc)return '';
+ const n=new Date(a.nasc+'T00:00:00'),h=new Date();
+ let i=h.getFullYear()-n.getFullYear();
+ if(h.getMonth()<n.getMonth()||(h.getMonth()===n.getMonth()&&h.getDate()<n.getDate()))i--;
+ return i>=0?' ('+i+' Jahre)':'';
+}
+function mostraDados(){
+ $('dados').innerHTML=alunos.length?alfa(alunos).map(a=>'<p><b>'+esc(a.nome)+'</b>'+idadeTxt(a)+dadosAluno(a).map(p=>'<br><small>'+p[0]+': '+esc(p[1])+'</small>').join('')+'</p>').join(''):'<br><small>Noch keine Schüler angelegt.</small>';
+}
+function kopierenSchueler(){
+ const txt='Schülerliste (A–Z), Stand: '+dataBR(iso(new Date()))+'\n\n'+alfa(alunos).map(a=>a.nome+idadeTxt(a)+dadosAluno(a).map(p=>'\n  '+p[0]+': '+p[1]).join('')).join('\n\n');
+ kopieren(txt,$('dadosTxt'),'Liste kopiert');
+}
+function kopierenAdresse(){
+ const el=$('adresseTxt');
+ if(el)kopieren(el.textContent,null,'Adresse kopiert');
+}
+
+/* ---------- Datensicherung ---------- */
+function exportDaten(){
+ const txt=JSON.stringify({alunos,remarc,abs,extra,fin:D});
+ try{localStorage.setItem('backup_datum',iso(new Date()));}catch(e){}
+ kopieren(txt,$('backupTxt'),'Daten kopiert');
+ mostraAviso();
+}
+function importDaten(){
+ const t=$('backupTxt');
+ let d;
+ try{d=JSON.parse(t.value);}catch(e){alert('Ungültige Daten');return;}
+ if(!d||!Array.isArray(d.alunos)){alert('Ungültige Daten');return;}
+ if(!confirm('Alle aktuellen Daten werden ersetzt. Fortfahren?'))return;
+ alunos=d.alunos;remarc=d.remarc||{};abs=d.abs||{};extra=d.extra||{};
+ alunos.forEach(a=>{delete a.email;});
+ alunos.forEach(a=>{(a.hist||[]).forEach(y=>{if(y.dur===undefined)y.dur=Number(a.dur)||30;});});
+ if(d.fin){D=fin_migrar(d.fin);fin_salvar();}
+ salvar();t.value='';render();
+}
+
+/* ---------- Finanzen ---------- */
+const K='fin_fixo';
+const T=['ent','ext','des'];
+const TIT={ent:'Entradas (alunos)',ext:'Entradas extras',des:'Despesas'};
+function fin_norm(x){T.forEach(t=>{x[t]=Array.isArray(x[t])?x[t]:[];x[t].forEach(i=>{if(i.ativo===undefined)i.ativo=true;});});return x;}
+function fin_migrar(o){
+ if(!o||typeof o!=='object'||Array.isArray(o))return fin_norm({});
+ if(T.some(t=>Array.isArray(o[t])))return fin_norm(o);
+ const ks=Object.keys(o).filter(k=>{const m=o[k]||{};return T.some(t=>(m[t]||[]).length);}).sort();
+ const m=ks.length?o[ks[ks.length-1]]:{};
+ return fin_norm({ent:(m.ent||[]).slice(),ext:(m.ext||[]).slice(),des:(m.des||[]).slice()});
+}
+function fin_carregar(){
+ try{const x=localStorage.getItem(K);if(x)return fin_migrar(JSON.parse(x));}catch(e){}
+ try{const o=localStorage.getItem('fin_dados');if(o)return fin_migrar(JSON.parse(o));}catch(e){}
+ return fin_norm({});
+}
+let D=fin_carregar();
+function fin_salvar(){try{localStorage.setItem(K,JSON.stringify(D));}catch(e){}}
+function fin_hojeBR(){const d=new Date();return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();}
+function fin_ativos(t){
+ if(t==='ent'){const h=iso(new Date());return alunos.filter(a=>!a.probe&&!(a.fim&&a.fim<h)).map(a=>{const v=parseFloat(a.valor);return {id:a.id,nome:a.nome,valor:isNaN(v)?0:v,sv:isNaN(v)};}).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));}
+ const l=D[t].filter(i=>i.ativo);return (t==='des'?l:l.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt')));
+}
+function fin_soma(l){return l.reduce((s,x)=>s+x.valor,0);}
+function fin_add(t){
+ const n=$('n_'+t).value.trim();
+ const v=parseFloat($('v_'+t).value);
+ if(!n||isNaN(v)){alert('Preencha o nome e o valor');return;}
+ D[t].push({id:String(Date.now()+Math.random()),nome:n,valor:v,ativo:true});
+ $('n_'+t).value='';$('v_'+t).value='';
+ fin_salvar();fin_render();
+}
+function fin_achar(t,id){return D[t].find(x=>x.id===id);}
+function fin_parou(t,id){
+ const x=fin_achar(t,id);if(!x)return;
+ if(!confirm(x.nome+' parou? O valor deixa de ser contado.'))return;
+ x.ativo=false;x.fim=fin_hojeBR();fin_salvar();fin_render();
+}
+function fin_reativar(t,id){const x=fin_achar(t,id);if(!x)return;x.ativo=true;delete x.fim;fin_salvar();fin_render();}
+function fin_apagar(t,id){
+ const x=fin_achar(t,id);if(!x)return;
+ if(!confirm('Apagar '+x.nome+' de vez?'))return;
+ D[t]=D[t].filter(y=>y.id!==id);fin_salvar();fin_render();
+}
+function fin_edit(t,id){
+ const x=fin_achar(t,id);if(!x)return;
+ const r=prompt(x.nome+' – novo valor (€):',String(x.valor).replace('.',','));
+ if(r===null)return;
+ const v=parseFloat(r.replace(',','.'));
+ if(isNaN(v)){alert('Valor inválido');return;}
+ x.valor=v;fin_salvar();fin_render();
+}
+function fin_lista(t){
+ if(t==='ent'){const a=fin_ativos('ent');return a.length?a.map(x=>'<div class="row" onclick="setTab(\'plan\');editar(\''+x.id+'\')"><span class="n">'+esc(x.nome)+'</span><b>'+(x.sv?'<small>sem valor</small>':moeda(x.valor))+'</b></div>').join('')+'<div class="tot"><span>Total</span><span>'+moeda(fin_soma(a))+'</span></div>':'<small>Nenhum aluno ativo no Planner.</small>';}
+ const a=fin_ativos(t),ina=D[t].filter(i=>!i.ativo);
+ let h=a.length?a.map(x=>'<div class="row"><span class="n" onclick="fin_edit(\''+t+'\',\''+x.id+'\')">'+esc(x.nome)+'</span><b onclick="fin_edit(\''+t+'\',\''+x.id+'\')">'+moeda(x.valor)+'</b><button onclick="fin_parou(\''+t+'\',\''+x.id+'\')">⏹ Parou</button></div>').join('')+'<div class="tot"><span>Total</span><span>'+moeda(fin_soma(a))+'</span></div><small>Toque num item para corrigir o valor.</small>':'<small>Nada cadastrado.</small>';
+ if(ina.length)h+='<details class="ina"><summary><small>Inativos ('+ina.length+')</small></summary>'+ina.map(x=>'<div class="row"><span class="n">'+esc(x.nome)+'<br><small>'+moeda(x.valor)+(x.fim?' · parou em '+x.fim:'')+'</small></span><button onclick="fin_reativar(\''+t+'\',\''+x.id+'\')">↩</button><button class="d" onclick="fin_apagar(\''+t+'\',\''+x.id+'\')">✕</button></div>').join('')+'<small>↩ reativar · ✕ apagar de vez</small></details>';
+ return h;
+}
+function fin_grafico(){
+ const d=[['Alunos',fin_soma(fin_ativos('ent')),'var(--in)'],['Extras',fin_soma(fin_ativos('ext')),'var(--in)'],['Despesas',fin_soma(fin_ativos('des')),'var(--out)']];
+ const max=Math.max(1,...d.map(x=>x[1]));
+ const W=340,H=170,base=H-22,alt=H-50,lg=W/3;
+ let g='<svg viewBox="0 0 '+W+' '+H+'"><line x1="0" y1="'+base+'" x2="'+W+'" y2="'+base+'" stroke="currentColor" opacity=".3"/>';
+ d.forEach((x,i)=>{const cx=i*lg+lg/2,h=x[1]/max*alt;
+ g+='<rect x="'+(cx-28)+'" y="'+(base-h)+'" width="56" height="'+h+'" rx="3" fill="'+x[2]+'"/><text x="'+cx+'" y="'+(base-h-4)+'" text-anchor="middle">'+moeda(x[1])+'</text><text x="'+cx+'" y="'+(H-6)+'" text-anchor="middle">'+x[0]+'</text>';});
+ return g+'</svg>';
+}
+function fin_render(){
+ const na=fin_ativos('ent').length;
+ const lbl='Entradas ('+na+' '+(na===1?'aluno':'alunos')+')';
+ TIT.ent=lbl;
+ $('rEntLbl').textContent=lbl;
+ $('tEntLbl').textContent='⬆ '+lbl;
+ const e=fin_soma(fin_ativos('ent')),x=fin_soma(fin_ativos('ext')),s=fin_soma(fin_ativos('des')),sd=e+x-s;
+ $('rEnt').textContent=moeda(e);
+ $('rExt').textContent=moeda(x);
+ $('rDes').textContent=moeda(s);
+ const r=$('rSaldo');r.textContent=moeda(sd);r.className=sd>=0?'in':'out';
+ T.forEach(t=>{$('l'+t).innerHTML=fin_lista(t);});
+ $('grafico').innerHTML=fin_grafico();
+}
+function fin_copiarRel(){
+ fin_render();
+ const e=fin_soma(fin_ativos('ent'))+fin_soma(fin_ativos('ext')),s=fin_soma(fin_ativos('des'));
+ const L='────────────────────────────';
+ let t='CONTROLE FINANCEIRO – '+fin_hojeBR()+'\n'+L;
+ T.forEach(k=>{const l=fin_ativos(k);
+ t+='\n'+TIT[k].toUpperCase()+'\n'+(l.length?l.map(i=>i.nome+': '+moeda(i.valor)).join('\n'):'(nada cadastrado)')+'\nTotal: '+moeda(fin_soma(l))+'\n'+L;});
+ t+='\nRESUMO\nTotal de entradas: '+moeda(e)+'\nTotal de despesas: '+moeda(s)+'\nSALDO: '+moeda(e-s);
+ kopieren(t,$('relTxt'),'Lista copiada');
+}
+/* Jahresbericht: Monatswerte x Monate (die Posten haben kein eigenes Datum) */
+function fin_meses(ini,fim,ano,ate){
+ let n=0;
+ for(let m=1;m<=ate;m++){
+  const mes=String(m).padStart(2,'0');
+  const a=ano+'-'+mes+'-01',b=ano+'-'+mes+'-31';
+  if((!ini||ini<=b)&&(!fim||fim>=a))n++;
+ }
+ return n;
+}
+function fin_isoBR(s){const p=String(s||'').split('.');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:'';}
+function fin_relAnual(){
+ const hoje=new Date(),cy=hoje.getFullYear();
+ const ano=parseInt($('relAno').value,10)||cy;
+ const ate=ano===cy?hoje.getMonth()+1:12;
+ const L='────────────────────────────';
+ let t='RELATÓRIO ANUAL '+ano+'\nGerado em '+fin_hojeBR()+'\nPeríodo: janeiro a '+MESES[ate-1]+' de '+ano+'\n'+L;
+ const alu=alunos.filter(a=>!a.probe).map(a=>{const v=parseFloat(a.valor);return {nome:a.nome,valor:isNaN(v)?0:v,sv:isNaN(v),n:fin_meses(a.inicio,a.fim,ano,ate)};}).filter(x=>x.n>0).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+ const itens=k=>D[k].map(x=>{
+  const fim=x.ativo?'':fin_isoBR(x.fim);
+  return {nome:x.nome,valor:x.valor,sv:false,n:(!x.ativo&&!fim)?0:fin_meses('',fim,ano,ate)};
+ }).filter(x=>x.n>0).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+ const sec=(tit,l)=>{
+  const tot=l.reduce((s,x)=>s+x.valor*x.n,0);
+  t+='\n'+tit+'\n'+(l.length?l.map(x=>x.nome+': '+x.n+' × '+moeda(x.valor)+' = '+moeda(x.valor*x.n)+(x.sv?' (sem valor)':'')).join('\n'):'(nada)')+'\nTotal: '+moeda(tot)+'\n'+L;
+  return tot;
+ };
+ const e1=sec('ENTRADAS (ALUNOS)',alu);
+ const e2=sec('ENTRADAS EXTRAS',itens('ext'));
+ const s=sec('DESPESAS',itens('des'));
+ t+='\nRESUMO\nTotal de entradas: '+moeda(e1+e2)+'\nTotal de despesas: '+moeda(s)+'\nSALDO: '+moeda(e1+e2-s)+'\n'+L;
+ t+='\nBase: valores mensais do Financeiro × número de meses. Alunos: meses entre início e fim das aulas. Itens parados contam até o mês em que pararam.';
+ kopieren(t,$('relAnoTxt'),'Relatório copiado');
+}
+function fin_exportar(){
+ kopieren(JSON.stringify(D),$('bk'),'Dados copiados');
+}
+function fin_importar(){
+ const t=$('bk');let d;
+ try{d=JSON.parse(t.value);}catch(e){alert('Dados inválidos');return;}
+ if(!d||typeof d!=='object'||Array.isArray(d)){alert('Dados inválidos');return;}
+ if(!confirm('Todos os dados atuais serão substituídos. Continuar?'))return;
+ D=fin_migrar(d);fin_salvar();t.value='';fin_render();
+}
+
+/* ---------- Tabs ---------- */
+function setTab(t){
+ $('tabPlan').style.display=t==='plan'?'block':'none';
+ $('tabFin').style.display=t==='fin'?'block':'none';
+ $('tPlan').className=t==='plan'?'on':'';
+ $('tFin').className=t==='fin'?'on':'';
+ try{localStorage.setItem('tab',t);}catch(e){}
+ window.scrollTo(0,0);
+}
+
+/* ---------- Start ---------- */
+(function(){
+ /* Datumsfelder: neben jedem Feld ein ✕ zum Löschen */
+ ['probeDatum','nasc','inicio','fim','sepa'].forEach(id=>{
+  const el=$(id);
+  const w=document.createElement('div');
+  w.style.cssText='display:flex;gap:8px;align-items:center';
+  el.parentNode.insertBefore(w,el);
+  w.appendChild(el);
+  const b=document.createElement('button');
+  b.type='button';b.className='sec';b.textContent='✕';
+  b.setAttribute('aria-label','Datum löschen');
+  b.style.cssText='width:auto;padding:10px 14px';
+  b.onclick=()=>{el.value='';if(id==='probeDatum')$('probeTag').textContent='';};
+  w.appendChild(b);
+ });
+ /* Formular: nach dem Ausfüllen automatisch zum nächsten Feld (nicht bei Datumsfeldern) */
+ const ORDEM=['nome','status','probeDatum','nasc','inicio','fim','valor','resp','tel','banco','iban','sepa','dia','hora'];
+ const weiter=id=>{
+  for(let j=ORDEM.indexOf(id)+1;j<ORDEM.length;j++){
+   const el=$(ORDEM[j]);
+   if(el&&el.offsetParent!==null){
+    try{el.focus();}catch(e){}
+    try{el.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}
+    return;
+   }
+  }
+  const b=document.activeElement;if(b&&b.blur)b.blur();
+ };
+ ORDEM.forEach(id=>{
+  const el=$(id);
+  if(!el||el.type==='date')return;
+  const tag=el.tagName.toLowerCase();
+  if(tag==='select')el.addEventListener('change',()=>setTimeout(()=>weiter(id),150));
+  else if(tag==='input'){
+   if(['text','number','tel','email',''].includes(el.type))el.setAttribute('enterkeyhint','next');
+   el.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();weiter(id);}});
+  }
+ });
+ /* Raster seitlich wischen: nächste / vorherige Woche */
+ const el=$('semana');
+ let x0=0,y0=0,ok=false;
+ el.addEventListener('touchstart',e=>{
+  ok=false;
+  if(!e.touches||e.touches.length!==1)return;
+  const t=e.target;
+  if(!t||!t.closest||!t.closest('table'))return;
+  x0=e.touches[0].clientX;y0=e.touches[0].clientY;ok=true;
+ },{passive:true});
+ el.addEventListener('touchend',e=>{
+  if(!ok)return;ok=false;
+  const t=e.changedTouches[0];if(!t)return;
+  const dx=t.clientX-x0,dy=t.clientY-y0;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)mudaSemana(dx<0?1:-1);
+ },{passive:true});
+ el.addEventListener('touchcancel',()=>{ok=false;},{passive:true});
+ /* Raster jede Minute auffrischen (nur wenn die Seite sichtbar ist), damit vergangene Zeiten hellgrau werden.
+    Im Hintergrund läuft nichts; beim Zurückkommen wird einmal neu gezeichnet. */
+ let tm=null;
+ const starten=()=>{if(tm)return;tm=setInterval(()=>{try{renderSemana();}catch(e){}},60000);};
+ const stoppen=()=>{if(tm){clearInterval(tm);tm=null;}};
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){stoppen();}
+  else{try{renderSemana();}catch(e){}starten();}
+ });
+ window.addEventListener('pagehide',stoppen);
+ window.addEventListener('pageshow',()=>{
+  try{render();}catch(e){}
+  if(!document.hidden)starten();
+ });
+ if(!document.hidden)starten();
+})();
+$('relAno').value=new Date().getFullYear();
+fin_salvar();salvar();render();
+setTab((function(){try{return localStorage.getItem('tab')==='fin'?'fin':'plan';}catch(e){return 'plan';}})());
+</script>
+</body>
+</html>
